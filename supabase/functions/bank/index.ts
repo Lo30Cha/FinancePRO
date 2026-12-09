@@ -143,7 +143,12 @@ function maskIban(iban?: string) {
   return s.length > 8 ? `${s.slice(0, 4)} •••• ${s.slice(-4)}` : s;
 }
 
+// Crédit Agricole (via Enable Banking) renvoie parfois « 1970-01-01 » (date nulle) en booking_date
+// depuis fin novembre 2026 : on l'ignore et on se rabat sur la date de valeur.
+const okDate = (d: unknown) => typeof d === "string" && /^\d{4}-\d{2}-\d{2}/.test(d) && d >= "2000-01-01" ? d.slice(0, 10) : "";
+
 async function normalizeTx(t: any) {
+  t = { ...t, booking_date: okDate(t.booking_date), value_date: okDate(t.value_date), transaction_date: okDate(t.transaction_date) };
   const amt = parseFloat(t?.transaction_amount?.amount ?? "0") || 0;
   const signed = t?.credit_debit_indicator === "DBIT" ? -Math.abs(amt) : Math.abs(amt);
   const date = t.booking_date || t.value_date || t.transaction_date || "";
