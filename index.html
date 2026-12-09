@@ -11904,6 +11904,13 @@ window.closeHelp = function() {
                     if (mode === 'tx') {
                         // Marge de 7 jours : une carte peut être comptabilisée quelques jours après l'achat
                         let from = toISODateLocal(new Date(fromISODateLocal(gapStart).getTime() - 7 * 864e5));
+                        // Sans saisie manuelle récente, gapStart reste bloqué loin dans le passé : on ne
+                        // redemande alors que les 15 derniers jours déjà reçus (les opérations plus anciennes
+                        // sont connues), sinon la liste grossit à chaque synchro et finit tronquée.
+                        if (acc.lastBooked) {
+                            const recent = toISODateLocal(new Date(fromISODateLocal(acc.lastBooked).getTime() - 15 * 864e5));
+                            if (recent > from) from = recent;
+                        }
                         if (from < since) from = since;
                         const res = await bankCall('transactions', { account_uid: acc.uid, date_from: from });
                         const list = (res.transactions || [])

@@ -241,7 +241,7 @@ async function actTransactions(p: any) {
   const from = DATE_RE.test(p.date_from || "") ? p.date_from : new Date(Date.now() - 90 * DAY * 1000).toISOString().slice(0, 10);
   const out: any[] = [];
   let key: string | null = null;
-  for (let page = 0; page < 20; page++) {
+  for (let page = 0; page < 200; page++) {
     const qs = new URLSearchParams({ date_from: from });
     if (DATE_RE.test(p.date_to || "")) qs.set("date_to", p.date_to);
     if (key) qs.set("continuation_key", key);
